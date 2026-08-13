@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Fiachra's Tradin — Professional Market Terminal</title>
+<style>
+:root{
+  --bg:#06101c;--panel:#0b1726;--panel2:#0e1d2e;--line:#1b2d42;
+  --text:#edf5ff;--muted:#8195ad;--blue:#4da3ff;--green:#20d79a;
+  --red:#ff5f70;--amber:#f5bf55;--shadow:0 18px 50px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#10253b 0,#06101c 42%);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.topbar{height:64px;border-bottom:1px solid var(--line);background:rgba(6,16,28,.92);backdrop-filter:blur(14px);display:flex;align-items:center;gap:18px;padding:0 18px;position:sticky;top:0;z-index:20}
+.logo{font-size:20px;font-weight:900;letter-spacing:-.7px}.logo span{color:var(--blue)}
+.live{display:flex;align-items:center;gap:7px;color:#b9c9da;font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}.dot.off{background:var(--red);box-shadow:0 0 14px var(--red)}
+.search{width:min(420px,36vw);margin-left:18px}.search input{width:100%;background:#091625;border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:9px;outline:none}.search input:focus{border-color:#356eaa}
+.nav{margin-left:auto;display:flex;gap:6px}.nav button{background:transparent;border:0;color:var(--muted);padding:10px 12px;border-radius:8px}.nav button.active,.nav button:hover{background:#11243a;color:#fff}
+.layout{display:grid;grid-template-columns:58px minmax(0,1fr) 330px;min-height:calc(100vh - 64px)}
+.rail{border-right:1px solid var(--line);padding:12px 7px;background:#071321}.rail button{width:44px;height:44px;margin-bottom:7px;border:0;border-radius:9px;background:transparent;color:#7890aa;font-size:18px}.rail button.active,.rail button:hover{background:#12263d;color:#fff}
+.main{min-width:0}.ticker{height:88px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:22px}.symbol{font-size:20px;font-weight:850}.asset{color:var(--muted);font-size:11px;margin-left:5px}.price{font-size:27px;font-weight:850}.change{font-weight:700}.up{color:var(--green)}.down{color:var(--red)}
+.tf{margin-left:auto;display:flex;gap:5px}.tf button{border:0;background:transparent;color:#7f94aa;padding:9px 11px;border-radius:7px}.tf button.active{background:#172b43;color:#fff}
+.content{padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}.panel{background:linear-gradient(180deg,rgba(14,29,46,.96),rgba(9,22,36,.96));border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}.panelhead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:800}.sub{color:var(--muted);font-size:11px;font-weight:500}
+.chartpanel{height:520px}.chartwrap{height:calc(100% - 50px);position:relative;padding:12px}.chartwrap canvas{width:100%;height:100%;display:block}.ohlc{position:absolute;left:22px;top:14px;display:flex;gap:20px;color:#9eb0c3;font-size:11px}.ohlc b{color:#e9f1f8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.metric{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:11px}.metric .label{color:var(--muted);font-size:11px}.metric .value{font-size:18px;font-weight:800;margin-top:6px}
+.side{border-left:1px solid var(--line);background:#071321;padding:14px;overflow:auto}.side .panel{margin-bottom:14px}.decision{padding:18px}.decision h1{font-size:39px;letter-spacing:-1px;margin:4px 0}.bar{height:7px;border-radius:99px;background:#172a3d;overflow:hidden;margin:10px 0 18px}.bar i{display:block;height:100%;width:67%;background:linear-gradient(90deg,#20d79a,#4da3ff)}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #17283b}.row span:first-child{color:var(--muted)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.actions button{border:1px solid var(--line);background:#102138;color:#fff;padding:12px;border-radius:8px;font-weight:750}.actions .primary{background:var(--blue);border-color:var(--blue);color:#06101c}
+.watch{padding:0}.watchitem{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;cursor:pointer}.watchitem:hover{background:#102136}.watchitem small{display:block;color:var(--muted);margin-top:3px}
+.notice{margin:12px 0;padding:11px 12px;border:1px solid #30465f;background:#0b1a2b;border-radius:9px;color:#a8bdd2;font-size:11px;line-height:1.45}
+.footer{text-align:center;color:#60758d;font-size:11px;padding:16px}
+@media(max-width:1100px){.layout{grid-template-columns:52px minmax(0,1fr)}.side{display:none}.content{grid-template-columns:1fr}.search{width:30vw}}
+@media(max-width:700px){.topbar{padding:0 10px;gap:9px}.search{order:5;width:100%;margin:0;position:absolute;left:10px;right:10px;top:66px;width:calc(100% - 20px)}.topbar{margin-bottom:55px}.nav{display:none}.ticker{padding:0 13px;gap:10px;overflow:auto}.tf{display:none}.layout{grid-template-columns:48px minmax(0,1fr)}.rail button{width:36px}.content{padding:8px}.chartpanel{height:430px}.grid{grid-template-columns:1fr}.price{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="logo">Fiachra's <span>Tradin</span></div>
+  <div class="live"><i id="statusDot" class="dot"></i><span id="statusText">CONNECTING LIVE FEED</span></div>
+  <div class="search"><input id="symbolInput" value="BTCUSDT" placeholder="Search crypto symbol e.g. BTCUSDT"></div>
+  <nav class="nav"><button class="active">Terminal</button><button>Markets</button><button>Research</button><button>Risk</button></nav>
+</header>
+
+<div class="layout">
+<aside class="rail">
+  <button class="active">⌁</button><button>◇</button><button>▥</button><button>◉</button><button>⚙</button>
+</aside>
+
+<main class="main">
+  <section class="ticker">
+    <div><span id="symbolName" class="symbol">BTCUSDT</span><span class="asset">CRYPTO • LIVE</span></div>
+    <div id="price" class="price">—</div><div id="change" class="change">—</div>
+    <div class="tf"><button>1m</button><button>5m</button><button class="active">15m</button><button>1h</button><button>4h</button><button>1D</button></div>
+  </section>
+
+  <section class="content">
+    <div>
+      <div class="panel chartpanel">
+        <div class="panelhead"><span>PRICE</span><span class="sub">BINANCE • REAL-TIME WEBSOCKET</span></div>
+        <div class="chartwrap">
+          <div class="ohlc"><span>O <b id="o">—</b></span><span>H <b id="h">—</b></span><span>L <b id="l">—</b></span><span>Last <b id="last">—</b></span></div>
+          <canvas id="chart"></canvas>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="metric"><div class="label">24H HIGH</div><div id="high24" class="value">—</div></div>
+        <div class="metric"><div class="label">24H LOW</div><div id="low24" class="value">—</div></div>
+        <div class="metric"><div class="label">24H VOLUME</div><div id="vol24" class="value">—</div></div>
+      </div>
+      <div class="notice">
+        <b>Live-data note:</b> this version uses Binance's public market WebSocket for crypto prices, so the displayed price is not a hard-coded demo number. Stock-market feeds normally require a provider and a secure server-side API key.
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <div class="panelhead">WATCHLIST <span class="sub">LIVE</span></div>
+        <div id="watchlist" class="watch"></div>
+      </div>
+      <div class="panel decision">
+        <div class="sub">AI DECISION ENGINE</div>
+        <h1 id="decision">WAIT</h1>
+        <div class="sub">Signal confidence <b id="confidence">—</b></div>
+        <div class="bar"><i id="confidenceBar"></i></div>
+        <div class="row"><span>Trend</span><b id="trend">—</b></div>
+        <div class="row"><span>Momentum</span><b id="momentum">—</b></div>
+        <div class="row"><span>Volatility</span><b id="volatility">—</b></div>
+        <div class="actions"><button class="primary" onclick="setDecision('BUY')">BUY</button><button onclick="setDecision('SELL')">SELL</button></div>
+      </div>
+      <div class="panel decision">
+        <div class="sub">RISK MONITOR</div>
+        <div class="row"><span>Drawdown</span><b id="drawdown">0.00%</b></div>
+        <div class="row"><span>Position risk</span><b>1.00%</b></div>
+        <div class="row"><span>Max daily risk</span><b>3.00%</b></div>
+      </div>
+    </aside>
+  </section>
+  <div class="footer">Fiachra's Tradin • Founded by Fiachra Gardner • Market analytics interface — not financial advice</div>
+</main>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('chart'),ctx=canvas.getContext('2d');
+let ws=null, current='btcusdt', points=[], lastPrice=0, dayOpen=0, high24=0, low24=Infinity, volume24=0;
+const symbols=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT'];
+
+function money(n){
+  if(!Number.isFinite(n)) return '—';
+  return '$'+n.toLocaleString(undefined,{minimumFractionDigits:n<10?4:2,maximumFractionDigits:n<10?4:2});
+}
+function compact(n){return Number(n).toLocaleString(undefined,{notation:'compact',maximumFractionDigits:2})}
+
+function resize(){
+  const r=canvas.getBoundingClientRect(), d=devicePixelRatio||1;
+  canvas.width=r.width*d; canvas.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); draw();
+}
+window.addEventListener('resize',resize);
+
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#182a3d';ctx.lineWidth=1;
+  for(let i=1;i<6;i++){let y=i*h/6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  if(points.length<2)return;
+  const min=Math.min(...points),max=Math.max(...points),pad=(max-min||1)*.12;
+  const lo=min-pad,hi=max+pad;
+  ctx.beginPath();
+  points.forEach((p,i)=>{const x=i*(w-12)/(points.length-1)+6,y=h-((p-lo)/(hi-lo))*h*.9-h*.03;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.strokeStyle='#4da3ff';ctx.lineWidth=2.5;ctx.stroke();
+  const p=points.at(-1),x=w-6,y=h-((p-lo)/(hi-lo))*h*.9-h*.03;
+  ctx.fillStyle='#4da3ff';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+}
+
+function setStatus(ok,msg){$('statusDot').classList.toggle('off',!ok);$('statusText').textContent=msg}
+
+function connect(symbol){
+  if(ws){try{ws.close()}catch(e){}}
+  current=symbol.toLowerCase().replace(/[^a-z0-9]/g,'');
+  $('symbolName').textContent=current.toUpperCase();
+  $('symbolInput').value=current.toUpperCase();
+  points=[];dayOpen=0;high24=0;low24=Infinity;volume24=0;
+  setStatus(false,'CONNECTING LIVE FEED');
+  ws=new WebSocket('wss://stream.binance.com:9443/ws/'+current+'@ticker');
+  ws.onopen=()=>setStatus(true,'LIVE • BINANCE');
+  ws.onerror=()=>setStatus(false,'FEED ERROR');
+  ws.onclose=()=>setStatus(false,'FEED DISCONNECTED');
+  ws.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    const p=Number(d.c);
+    if(!Number.isFinite(p))return;
+    lastPrice=p;points.push(p);if(points.length>140)points.shift();
+    dayOpen=Number(d.o);high24=Number(d.h);low24=Number(d.l);volume24=Number(d.v);
+    $('price').textContent=money(p);
+    const ch=Number(d.P);$('change').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';$('change').className='change '+(ch>=0?'up':'down');
+    $('o').textContent=money(dayOpen);$('h').textContent=money(high24);$('l').textContent=money(low24);$('last').textContent=money(p);
+    $('high24').textContent=money(high24);$('low24').textContent=money(low24);$('vol24').textContent=compact(volume24);
+    updateAnalysis(ch);draw();updateWatch(current.toUpperCase(),p,ch);
+  };
+}
+
+function updateAnalysis(ch){
+  const recent=points.slice(-25), old=points.slice(-50,-25);
+  const a=recent.length?recent.reduce((x,y)=>x+y,0)/recent.length:0;
+  const b=old.length?old.reduce((x,y)=>x+y,0)/old.length:a;
+  const trend=a>b*1.001?'BULLISH':a<b*.999?'BEARISH':'NEUTRAL';
+  const mom=points.length>12?((points.at(-1)-points.at(-12))/points.at(-12))*100:0;
+  const vol=recent.length>3?Math.sqrt(recent.reduce((s,x)=>s+(x-a)**2,0)/recent.length)/a*100:0;
+  let decision=Math.abs(mom)<.15?'WAIT':mom>0?'BUY':'SELL';
+  let conf=Math.min(95,Math.max(52,55+Math.abs(mom)*12+Math.abs(ch)*1.2));
+  $('decision').textContent=decision;$('decision').className=decision==='BUY'?'up':decision==='SELL'?'down':'';
+  $('confidence').textContent=conf.toFixed(0)+'%';$('confidenceBar').style.width=conf+'%';
+  $('trend').textContent=trend;$('momentum').textContent=(mom>=0?'+':'')+mom.toFixed(2)+'%';$('volatility').textContent=vol.toFixed(2)+'%';
+}
+
+function setDecision(x){$('decision').textContent=x;$('decision').className=x==='BUY'?'up':'down'}
+
+function updateWatch(sym,p,ch){
+  const el=document.querySelector('[data-symbol="'+sym+'"]');
+  if(el){el.querySelector('.wp').textContent=money(p);el.querySelector('.wc').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';el.querySelector('.wc').className='wc '+(ch>=0?'up':'down')}
+}
+function buildWatch(){
+  $('watchlist').innerHTML=symbols.map(s=>`<div class="watchitem" data-symbol="${s}" onclick="connect('${s}')"><div><b>${s}</b><small>Crypto</small></div><div style="text-align:right"><b class="wp">—</b><small class="wc">—</small></div></div>`).join('');
+}
+$('symbolInput').addEventListener('keydown',e=>{if(e.key==='Enter')connect(e.target.value)});
+buildWatch();connect('BTCUSDT');setTimeout(resize,80);
+</script>
+</body>
+</html>
